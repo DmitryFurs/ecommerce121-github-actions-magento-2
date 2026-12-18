@@ -1,0 +1,28 @@
+name: MageVulnDB test
+on:
+  push:
+    branches:
+      - magevulndb-yaml-test
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: php -v && php -m | grep -iE '^(yaml|simplexml)$'
+      - name: Clean project
+        uses: DmitryFurs/ecommerce121-github-actions-magento-2/magevulndb@magevulndb-yaml
+        with:
+          path-to-code: /tests/clean
+      - name: Vulnerable project
+        id: vulnerable
+        continue-on-error: true
+        uses: DmitryFurs/ecommerce121-github-actions-magento-2/magevulndb@magevulndb-yaml
+        with:
+          path-to-code: /tests/vulnerable
+      - run: test "${{ steps.vulnerable.outcome }}" = failure
+      - run: ls -A .magevulndb && ls .magevulndb/m2 | wc -l
