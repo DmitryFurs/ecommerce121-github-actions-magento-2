@@ -1,0 +1,19 @@
+name: MageVulnDB report demo
+on:
+  push:
+    branches:
+      - magevulndb-report-test
+permissions:
+  contents: read
+jobs:
+  demo:
+    name: ${{ matrix.project }}
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [vulnerable, clean]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: DmitryFurs/ecommerce121-github-actions-magento-2/magevulndb@magevulndb-report
+        with:
+          path-to-code: /tests/${{ matrix.project }}
